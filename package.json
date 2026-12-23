@@ -1,0 +1,62 @@
+{
+  "name": "xiaoer-launcher",
+  "productName": "XiaoEr Launcher",
+  "version": "1.0.0",
+  "description": "XiaoEr Launcher - one place to open XiaoEr SSH ACCESS, XiaoEr USB-Maker and XiaoEr PC & Storage Healthy. Power by NEKOFLY",
+  "author": "NEKOFLY",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^29.4.6",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nekofly.xiaoer-launcher",
+    "productName": "XiaoEr Launcher",
+    "copyright": "Power by NEKOFLY",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "XiaoEr-Launcher-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "shortcutName": "XiaoEr Launcher",
+      "artifactName": "XiaoEr-Launcher-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "XiaoEr-Launcher-Portable-${version}.${ext}"
+    },
+    "extraResources": [
+      {
+        "from": "apps",
+        "to": "apps",
+        "filter": [
+          "**/*",
+          "!README.txt"
+        ]
+      }
+    ]
+  }
+}
