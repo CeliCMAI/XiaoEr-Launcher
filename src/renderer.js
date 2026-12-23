@@ -9,13 +9,31 @@ function say(msg, ms = 3200) {
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-function render(state) {
+// Placeholder cards shown while the app list loads (replaced by the real cards)
+function showSkeleton(count = 4) {
+  grid.replaceChildren();
+  for (let i = 0; i < count; i++) {
+    const card = el('section', 'card skeleton');
+    card.setAttribute('aria-hidden', 'true');
+    const top = el('div', 'top');
+    top.append(el('div', 'sk-icon'));
+    const lines = el('div', 'sk-lines');
+    lines.append(el('div', 'sk-line w70'), el('div', 'sk-line w40'));
+    top.append(lines);
+    card.append(top, el('div', 'sk-line'), el('div', 'sk-line w85'), el('div', 'sk-btn'));
+    grid.append(card);
+  }
+}
+
+// reveal: stagger the cards in (used only for the first load, not on every refresh)
+function render(state, reveal = false) {
   lastKey = JSON.stringify(state);
   document.getElementById('ver').textContent = 'v' + state.version;
   document.getElementById('closeOnLaunch').checked = state.closeOnLaunch;
   grid.replaceChildren();
-  for (const a of state.apps) {
+  for (const [i, a] of state.apps.entries()) {
     const card = el('section', 'card' + (a.found ? ' found' : '') + (a.favorite ? ' favorite' : ''));
+    if (reveal) { card.classList.add('reveal'); card.style.setProperty('--d', (i * 45) + 'ms'); }
 
     const top = el('div', 'top');
     const img = el('img'); img.src = a.iconData || '../assets/' + a.icon; img.alt = '';
@@ -91,7 +109,23 @@ document.getElementById('closeOnLaunch').addEventListener('change', (e) => windo
 document.getElementById('addFav').addEventListener('click', async () => render(await window.xiaoer.addFavorite()));
 // Pick up newly installed apps, but only rebuild the grid when something actually changed
 window.addEventListener('focus', async () => {
+  if (!lastKey) return; // first load still in progress; it will render the list itself
   const state = await window.xiaoer.list();
   if (JSON.stringify(state) !== lastKey) render(state);
 });
-window.xiaoer.list().then(render);
+showSkeleton();
+window.xiaoer.list().then((state) => render(state, true));
+
+// Light / dark mode toggle. The button names the mode it switches to.
+const themeBtn = document.getElementById('theme');
+function paintThemeButton() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.textContent = dark ? 'Light mode' : 'Dark mode';
+}
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('xiaoer-theme', next); } catch (e) { /* storage unavailable */ }
+  paintThemeButton();
+});
+paintThemeButton();

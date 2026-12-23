@@ -1,23 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
 <title>XiaoEr Launcher</title>
 <link rel="stylesheet" href="styles.css">
+<script src="theme.js"></script>
 </head>
 <body>
-  <div class="stars"></div>
+  <div class="sheen" aria-hidden="true"></div>
   <header>
+    <div class="brand">
+      <h1 class="title">XiaoEr Launcher</h1>
+      <p class="sub">Choose a tool to open</p>
+    </div>
     <img class="logo" src="../assets/logo.png" alt="XiaoEr Launcher">
-    <p class="sub">Choose a tool to open</p>
   </header>
 
-  <main id="grid"><p class="empty">Looking for tools…</p></main>
+  <main id="grid"></main>
 
   <footer>
     <label class="toggle"><input type="checkbox" id="closeOnLaunch"><span>Close launcher after opening an app</span></label>
     <button class="sec small" id="addFav">+ Add favorite app</button>
+    <button class="sec small" id="theme">Dark mode</button>
     <span class="credit">Power by NEKOFLY &middot; <span id="ver"></span></span>
   </footer>
 
