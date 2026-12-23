@@ -95,3 +95,17 @@ window.addEventListener('focus', async () => {
   if (JSON.stringify(state) !== lastKey) render(state);
 });
 window.xiaoer.list().then(render);
+
+// Light / dark mode toggle. The button names the mode it switches to.
+const themeBtn = document.getElementById('theme');
+function paintThemeButton() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.textContent = dark ? 'Light mode' : 'Dark mode';
+}
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('xiaoer-theme', next); } catch (e) { /* storage unavailable */ }
+  paintThemeButton();
+});
+paintThemeButton();

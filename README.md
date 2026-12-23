@@ -19,5 +19,10 @@ Just want to try the window? Double-click **Run-Launcher.bat**.
 Order: path you chose with **Locate...** -> `apps\` folder (bundled / next to the launcher) -> default install folder
 (Program Files / %LOCALAPPDATA%\Programs). So it also works if the tools were installed with their own setup.exe.
 
+## Look and theme
+The background is drawn with CSS gradients (warm glass style). Light and dark mode follow Windows by default.
+The **Dark mode / Light mode** button in the footer switches them and remembers the choice.
+`assets\golden-gate.jpg` is no longer used by the launcher.
+
 ## Add another tool later
 Add one entry to the `APPS` list in `main.js` and put its icon (128x128 png) in `assets\`.
