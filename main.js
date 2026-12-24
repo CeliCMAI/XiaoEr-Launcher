@@ -54,8 +54,17 @@ const APPS = [
 // ---------------------------------------------------------------- config
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function loadCfg() {
-  try { return Object.assign({ paths: {}, closeOnLaunch: false, favorites: [] }, JSON.parse(fs.readFileSync(cfgFile(), 'utf8'))); }
-  catch { return { paths: {}, closeOnLaunch: false, favorites: [] }; }
+  try {
+    // strip a UTF-8 byte-order mark: some editors and PowerShell add one, and JSON.parse rejects it
+    const text = fs.readFileSync(cfgFile(), 'utf8').replace(/^\uFEFF/, '');
+    return Object.assign({ paths: {}, closeOnLaunch: false, favorites: [] }, JSON.parse(text));
+  } catch (e) {
+    // unreadable config: keep a copy so the next save does not silently overwrite the user's data
+    if (fs.existsSync(cfgFile())) {
+      try { fs.copyFileSync(cfgFile(), cfgFile() + '.broken-' + Date.now()); } catch { /* ignore */ }
+    }
+    return { paths: {}, closeOnLaunch: false, favorites: [] };
+  }
 }
 function saveCfg(c) {
   fs.mkdirSync(path.dirname(cfgFile()), { recursive: true });

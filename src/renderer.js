@@ -68,7 +68,7 @@ function makeTile(a, { dock = false, index = 0, reveal = false } = {}) {
   t.title = a.name + (a.found ? '' : ' (not found)');
   const img = el('img', 'app-icon'); img.src = a.iconData || '../assets/' + a.icon; img.alt = '';
   t.append(img);
-  if (!dock) t.append(el('div', 'label', a.name));
+  t.append(el('div', 'label', a.name));
   if (reveal) { t.classList.add('reveal'); t.style.setProperty('--d', (index * 40) + 'ms'); }
 
   t.onclick = () => launchApp(a);
