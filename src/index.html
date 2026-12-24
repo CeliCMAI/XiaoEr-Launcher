@@ -17,15 +17,19 @@
     <img class="logo" src="../assets/logo.png" alt="XiaoEr Launcher">
   </header>
 
-  <main id="grid"></main>
+  <main id="grid" class="home"></main>
+
+  <nav id="dock" aria-label="Dock"></nav>
 
   <footer>
     <label class="toggle"><input type="checkbox" id="closeOnLaunch"><span>Close launcher after opening an app</span></label>
     <button class="sec small" id="addFav">+ Add favorite app</button>
+    <button class="sec small" id="showHidden" hidden>Show hidden</button>
     <button class="sec small" id="theme">Dark mode</button>
     <span class="credit">Power by NEKOFLY &middot; <span id="ver"></span></span>
   </footer>
 
+  <div id="ctx" class="ctx" role="menu" hidden></div>
   <div id="toast" role="status"></div>
   <script src="renderer.js"></script>
 </body>

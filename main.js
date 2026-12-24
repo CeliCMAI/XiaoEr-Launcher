@@ -126,12 +126,24 @@ const favOf = (id) => (cfg.favorites || []).find((f) => 'fav:' + f.id === id);
 // User-chosen icons, saved as data URLs in config.icons, keyed by card id ("ssh" or "fav:<id>")
 const iconOverride = (id) => (cfg.icons || {})[id] || null;
 
+// ---------------------------------------------------------------- home screen layout
+// cfg.order: ids in the order the user arranged them. cfg.dock: up to DOCK_MAX ids pinned to the dock.
+const DOCK_MAX = 5;
+function arrange(items) {
+  const order = cfg.order || [];
+  const rank = (id) => { const i = order.indexOf(id); return i === -1 ? Infinity : i; };
+  return items.map((it, idx) => ({ it, idx }))
+    .sort((x, y) => (rank(x.it.id) - rank(y.it.id)) || (x.idx - y.idx))
+    .map((x) => x.it);
+}
+
 async function snapshot() {
   const builtIn = APPS.map((d) => {
     const p = locate(d);
     const override = iconOverride(d.id);
     return { id: d.id, name: d.name, tag: d.tag, desc: d.desc, icon: d.icon, iconData: override, iconCustom: !!override,
-      admin: d.admin, path: p, found: !!p, custom: !!(cfg.paths[d.id] && p === cfg.paths[d.id]) };
+      admin: d.admin, path: p, found: !!p, custom: !!(cfg.paths[d.id] && p === cfg.paths[d.id]),
+      hidden: (cfg.hidden || []).includes(d.id) };
   });
   const favs = await Promise.all((cfg.favorites || []).map(async (f) => {
     const found = fs.existsSync(f.path);
@@ -139,7 +151,10 @@ async function snapshot() {
     return { id, name: f.name, tag: 'Favorite', desc: f.path, icon: 'icon.png', iconData: override || (found ? await favIcon(f.path) : null), iconCustom: !!override,
       admin: false, path: f.path, found, custom: false, favorite: true };
   }));
-  return { version: app.getVersion(), closeOnLaunch: cfg.closeOnLaunch, apps: builtIn.concat(favs) };
+  const items = arrange(builtIn.concat(favs));
+  const shown = new Set(items.filter((a) => !a.hidden).map((a) => a.id));
+  const dock = (cfg.dock || []).filter((id) => shown.has(id)).slice(0, DOCK_MAX);
+  return { version: app.getVersion(), closeOnLaunch: cfg.closeOnLaunch, apps: items, dock };
 }
 
 // ---------------------------------------------------------------- launching
@@ -221,6 +236,25 @@ ipcMain.handle('apps:locate', async (_e, id) => {
 });
 
 ipcMain.handle('apps:forget', (_e, id) => { delete cfg.paths[id]; saveCfg(cfg); return snapshot(); });
+
+// Save the home screen order and dock. Unknown ids are dropped; the dock keeps at most DOCK_MAX.
+ipcMain.handle('layout:set', (_e, order, dock) => {
+  const known = new Set([...APPS.map((a) => a.id), ...(cfg.favorites || []).map((f) => 'fav:' + f.id)]);
+  cfg.order = (Array.isArray(order) ? order : []).filter((id) => known.has(id));
+  cfg.dock = (Array.isArray(dock) ? dock : []).filter((id) => known.has(id)).slice(0, DOCK_MAX);
+  saveCfg(cfg);
+  return snapshot();
+});
+
+// Hide or show a built-in app card (favorites are removed instead). Stored in config.hidden.
+ipcMain.handle('apps:hide', (_e, id, hide) => {
+  if (!byId(id)) return snapshot();
+  const set = new Set(cfg.hidden || []);
+  if (hide) set.add(id); else set.delete(id);
+  cfg.hidden = [...set];
+  saveCfg(cfg);
+  return snapshot();
+});
 
 ipcMain.handle('favorites:add', async () => {
   const r = await dialog.showOpenDialog(win, {
